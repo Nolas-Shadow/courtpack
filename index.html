@@ -7,7 +7,7 @@
 <meta name="description" content="Answer 8 questions, download a print-ready small claims or eviction petition packet for Harris County, Texas. English & Spanish. $39 one-time.">
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <script src="./generator.js"></script>
-<script>/*SET_AT_DEPLOY*/window.PRODUCT_BUY_URL=null;//baked by deploy script (Stripe/LemonSqueezy/Gumroad link)</script>
+<script>window.PRODUCT_BUY_URL="https://buy.stripe.com/test_28a02b7YAb1CcIm6pVczS00";</script>
 <style>
 :root{--bg:#0d1117;--card:#161b22;--edge:#21262d;--acc:#2ea043;--fg:#e6edf3;--mut:#9aa4ae}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.55}
@@ -108,7 +108,7 @@ footer{text-align:center;color:#6e7681;font-size:.85rem;padding:24px}
   <div id="paywall">
     <div class="price">$39</div>
     <p class="note" data-i18n="pw">One payment. Print-ready petition + filing guide (EN/ES) + precinct checklist.</p>
-    <a class="buy" id="buyBtn" href="#" onclick="return unlock(event)">Unlock full packet</a>
+    <a class="buy" id="buyBtn" href="mailto:jpfreeman1912@gmail.com?subject=Courtpack%20access">Unlock full packet</a>
     <p class="note" data-i18n="secure">Secure checkout · Instant access · Not legal advice</p>
   </div>
   </form>
@@ -153,8 +153,17 @@ function collect(){
     propertyAddress:$('propertyAddress').value,rent:$('rent').value,backRent:$('backRent').value,
     precinct:$('precinct').value};
 }
-// Payment flow: env-injected window.PRODUCT_BUY_URL (Stripe Buy Button link, Lemon Squeezy, Gumroad).
-// Order receiver always records the packet request; the pay link completes payment.
+// Payment flow: window.PRODUCT_BUY_URL (Stripe Checkout link / Lemon Squeezy / Gumroad),
+// baked at deploy. Popup opens SYNCHRONOUSLY in the click gesture (after-async popups get
+// blocked by browsers). Order receiver records the request fire-and-forget.
+var lastPayTs=0;
+function openPayOnce(){
+  var now=Date.now();
+  if(now-lastPayTs<10000)return;
+  lastPayTs=now;
+  var w=window.open(window.PRODUCT_BUY_URL,'_blank');
+  if(w&&w.focus)w.focus();
+}
 async function submitOrder(lang){
   var d=collect();
   try{
@@ -164,19 +173,12 @@ async function submitOrder(lang){
     if(res.ok){var j=await res.json();console.log('order recorded',j.orderId);}
   }catch(_e){/* static-host mode: receiver optional */}
 }
-function unlock(ev){
-  var url=window.PRODUCT_BUY_URL;
-  submitOrder(LANG);
-  if(url){window.open(url,'_blank');}
-  else{$('paywall').style.display='none';
-    alert(LANG==='es'?'Pedido registrado. Le enviaremos el enlace de pago por correo.'
-                     :'Request captured. Check email for your secure payment link.');}
-  return false;
-}
 function makePdf(){
   var d=collect(),v=GEN.validate(d);
   if(!v.ok){$('errs').textContent=v.errors.join('\n');return}
   $('errs').textContent='';
+  if(window.PRODUCT_BUY_URL)openPayOnce();   // sync-in-gesture: never blocked
+  submitOrder(LANG);                          // fire-and-forget order record
   GEN.buildPacket(d,LANG,{PDFDocument:PDFLib.PDFDocument,StandardFonts:PDFLib.StandardFonts,rgb:PDFLib.rgb})
    .then(function(bytes){
       var blob=new Blob([bytes],{type:'application/pdf'});
@@ -184,7 +186,7 @@ function makePdf(){
       a.href=URL.createObjectURL(blob);
       a.download='courtpack-'+d.mode+'-precinct'+(d.precinct||'na')+'.pdf';
       a.click();
-      $('paywall').style.display='block';
+      if(!window.PRODUCT_BUY_URL)$('paywall').style.display='block';
    })
    .catch(function(e){$('errs').textContent=String(e.message||e)});
 }
