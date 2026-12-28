@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Courtpack — Your Harris County case, filled. $39.</title>
+<meta name="description" content="Answer 8 questions, download a print-ready small claims or eviction petition packet for Harris County, Texas. English & Spanish. $39 one-time.">
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="./generator.js"></script>
+<script>/*SET_AT_DEPLOY*/window.PRODUCT_BUY_URL=null;//baked by deploy script (Stripe/LemonSqueezy/Gumroad link)</script>
+<style>
+:root{--bg:#0d1117;--card:#161b22;--edge:#21262d;--acc:#2ea043;--fg:#e6edf3;--mut:#9aa4ae}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.55}
+main{max-width:680px;margin:0 auto;padding:36px 18px 80px}
+h1{color:var(--acc);margin:.1em 0;font-size:1.9rem}.sub{color:var(--mut);font-size:1.05rem;margin-bottom:22px}
+fieldset{border:1px solid var(--edge);background:var(--card);border-radius:12px;padding:16px;margin:14px 0}
+legend{font-weight:700;padding:0 8px}
+label{display:block;margin:10px 0 4px;font-size:.92rem;color:var(--mut)}
+input,select,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid #30363d;background:#0d1117;color:var(--fg);font-size:1rem}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc)}
+.row{display:flex;gap:12px}.row>*{flex:1}
+button.download{width:100%;margin-top:18px;padding:16px;font-size:1.15rem;font-weight:800;color:#fff;background:var(--acc);border:0;border-radius:10px;cursor:pointer}
+button.download:hover{filter:brightness(1.12)}
+.err{color:#f85149;font-size:.9rem;margin-top:10px;white-space:pre-line}
+.tabs{display:flex;gap:8px;margin-bottom:8px}
+.tabs button{flex:1;padding:10px;border:1px solid var(--edge);background:var(--card);color:var(--fg);border-radius:8px;cursor:pointer;font-weight:700}
+.tabs button.on{border-color:var(--acc);color:var(--acc)}
+.note{color:var(--mut);font-size:.85rem}
+#paywall{display:none;border:1px solid var(--edge);background:var(--card);border-radius:12px;padding:22px;margin-top:16px;text-align:center}
+.price{font-size:2rem;font-weight:800;color:var(--acc)}
+a.buy{display:inline-block;margin-top:10px;padding:14px 34px;background:var(--acc);color:#fff;border-radius:8px;font-weight:800;text-decoration:none}
+footer{text-align:center;color:#6e7681;font-size:.85rem;padding:24px}
+@media(max-width:520px){.row{flex-direction:column}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Courtpack</h1>
+  <p class="sub">Tu caso del Condado de Harris, llenado y listo. / Your Harris County case, filled and print-ready. <b>$39</b> —paquete completo / full packet.</p>
+
+  <div class="tabs">
+    <button id="tab-en" class="on" onclick="setLang('en')">English</button>
+    <button id="tab-es" onclick="setLang('es')">Español</button>
+  </div>
+
+  <form id="wiz" onsubmit="event.preventDefault()">
+  <fieldset>
+    <legend id="lg-case">1 · Case type</legend>
+    <select id="mode" onchange="renderMode()">
+      <option value="smallclaims">Small claims (up to $20,000)</option>
+      <option value="eviction">Eviction (rental property)</option>
+    </select>
+  </fieldset>
+
+  <fieldset>
+    <legend id="lg-parties">2 · Parties</legend>
+    <label id="lb-plaintiff" data-i18n="plaintiff">Your name (plaintiff)</label>
+    <input id="plaintiff" autocomplete="name">
+    <label id="lb-pa" data-i18n="pAddr">Your address</label>
+    <input id="plaintiffAddress">
+    <div class="row">
+      <div>
+        <label id="lb-d" data-i18n="defendant">Their name (defendant)</label>
+        <input id="defendant">
+      </div>
+    </div>
+    <label id="lb-da" data-i18n="dAddr">Defendant's address</label>
+    <input id="defendantAddress">
+    <div class="row">
+      <div><label id="lb-ph">Phone</label><input id="phone" autocomplete="tel"></div>
+      <div><label id="lb-em">Email</label><input id="email" type="email" autocomplete="email"></div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend id="lg-claim">3 · The claim</legend>
+    <div id="sc-fields">
+      <label id="lb-amt" data-i18n="amount">Amount owed ($)</label>
+      <input id="amount" inputmode="decimal" placeholder="1250.00">
+      <label id="lb-desc" data-i18n="describe">Short description — what happened, when, why they owe you</label>
+      <textarea id="claimDescription" rows="4" placeholder="Loaned $1,250 on 3/2026 for car repairs, promised repayment in 60 days, paid $0 despite reminders."></textarea>
+    </div>
+    <div id="ev-fields" style="display:none">
+      <label id="lb-prop" data-i18n="property">Rental property address</label>
+      <input id="propertyAddress" placeholder="1234 Main St Apt 5, Houston TX 77002">
+      <div class="row">
+        <div><label id="lb-rent" data-i18n="rent">Monthly rent ($)</label><input id="rent" inputmode="decimal"></div>
+        <div><label id="lb-back" data-i18n="backRent">Also claiming back rent?</label>
+          <select id="backRent"><option value="no">No</option><option value="yes">Yes</option></select></div>
+      </div>
+      <label id="lb-evnote" data-i18n="evNote">Anything else the judge should know</label>
+      <textarea id="statement" rows="3" placeholder="Notice to vacate delivered 11/1/2026; tenant remained past the 3-day period."></textarea>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend id="lg-court">4 · Precinct (you can confirm later)</legend>
+    <label id="lb-prec" data-i18n="precinct">Which JP precinct serves your address?</label>
+    <select id="precinct">
+      <option value="">Not sure yet — leave blank</option>
+    </select>
+    <p class="note" id="prec-note" data-i18n="precNote">Not sure? Leave blank — the guide shows how to confirm your precinct before filing.</p>
+  </fieldset>
+
+  <div class="err" id="errs"></div>
+  <button class="download" type="button" id="dl" onclick="makePdf()">Preview &amp; download PDF</button>
+
+  <div id="paywall">
+    <div class="price">$39</div>
+    <p class="note" data-i18n="pw">One payment. Print-ready petition + filing guide (EN/ES) + precinct checklist.</p>
+    <a class="buy" id="buyBtn" href="#" onclick="return unlock(event)">Unlock full packet</a>
+    <p class="note" data-i18n="secure">Secure checkout · Instant access · Not legal advice</p>
+  </div>
+  </form>
+</main>
+<footer>Courtpack © 2026 · Prepared at your direction · Not a law firm · <a style="color:#6e7681" href="mailto:jpfreeman1912@gmail.com">jpfreeman1912@gmail.com</a></footer>
+
+<script>
+var LANG='en';
+var $=function(id){return document.getElementById(id)};
+var GEN=window.CourtPackGen;
+
+// populate precinct select
+GEN.PRECINCTS.forEach(function(p){
+  var o=document.createElement('option');o.value=p.num;o.textContent=p.name+' — Harris County JP';$('precinct').appendChild(o);
+});
+
+var I18N={
+ en:{plaintiff:"Your name (plaintiff)",pAddr:"Your address",defendant:"Their name (defendant)",
+     dAddr:"Defendant's address",amount:"Amount owed ($)",describe:"Short description — what happened, when, why they owe you",
+     property:"Rental property address",rent:"Monthly rent ($)",backRent:"Also claiming back rent?",
+     evNote:"Anything else the judge should know",precinct:"Which JP precinct serves your address?",
+     precNote:"Not sure? Leave blank — the guide shows how to confirm your precinct before filing.",
+     pw:"One payment. Print-ready petition + filing guide (EN/ES) + precinct checklist.",
+     secure:"Secure checkout · Instant access · Not legal advice"},
+ es:{plaintiff:"Su nombre (demandante)",pAddr:"Su dirección",defendant:"Nombre de la otra parte (demandado)",
+     dAddr:"Dirección del demandado",amount:"Cantidad que le deben ($)",describe:"Descripción breve — qué pasó, cuándo, por qué le deben",
+     property:"Dirección de la propiedad alquilada",rent:"Renta mensual ($)",backRent:"¿También reclama renta atrasada?",
+     evNote:"Algo más que el juez deba saber",precinct:"¿Qué precinto corresponde a su dirección?",
+     precNote:"¿No sabe? Déjelo en blanco — la guía explica cómo confirmarlo antes de presentar.",
+     pw:"Un pago. Petición lista para imprimir + guía (EN/ES) + lista de verificación del precinto.",
+     secure:"Pago seguro · Acceso inmediato · No es consejo legal"}
+};
+function setLang(l){LANG=l;$('tab-en').className=l==='en'?'on':'';$('tab-es').className=l==='es'?'on':'';
+  Object.keys(I18N[l]).forEach(function(k){var el=$('lb-'+k)||$(k==='pw'||k==='secure'?k:'lb-'+k);if(el&&el.dataset)i18nApply(k)});
+}
+function i18nApply(k){var m=I18N[LANG][k];['lb-'+k,k,'lb-'+k].some(function(id){var e=$(id);if(e&&e.tagName!=='SELECT'){e.textContent=m;return true}return false})}
+function renderMode(){var ev=$('mode').value==='eviction';$('sc-fields').style.display=ev?'none':'block';$('ev-fields').style.display=ev?'block':'none'}
+function collect(){
+  return {mode:$('mode').value,plaintiff:$('plaintiff').value,plaintiffAddress:$('plaintiffAddress').value,
+    defendant:$('defendant').value,defendantAddress:$('defendantAddress').value,phone:$('phone').value,email:$('email').value,
+    amount:$('amount').value,claimDescription:$('claimDescription').value,statement:$('statement').value,
+    propertyAddress:$('propertyAddress').value,rent:$('rent').value,backRent:$('backRent').value,
+    precinct:$('precinct').value};
+}
+// Payment flow: env-injected window.PRODUCT_BUY_URL (Stripe Buy Button link, Lemon Squeezy, Gumroad).
+// Order receiver always records the packet request; the pay link completes payment.
+async function submitOrder(lang){
+  var d=collect();
+  try{
+    var res=await fetch('./.netlify/functions/order',{method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({lang:lang,fields:d})});
+    if(res.ok){var j=await res.json();console.log('order recorded',j.orderId);}
+  }catch(_e){/* static-host mode: receiver optional */}
+}
+function unlock(ev){
+  var url=window.PRODUCT_BUY_URL;
+  submitOrder(LANG);
+  if(url){window.open(url,'_blank');}
+  else{$('paywall').style.display='none';
+    alert(LANG==='es'?'Pedido registrado. Le enviaremos el enlace de pago por correo.'
+                     :'Request captured. Check email for your secure payment link.');}
+  return false;
+}
+function makePdf(){
+  var d=collect(),v=GEN.validate(d);
+  if(!v.ok){$('errs').textContent=v.errors.join('\n');return}
+  $('errs').textContent='';
+  GEN.buildPacket(d,LANG,{PDFDocument:PDFLib.PDFDocument,StandardFonts:PDFLib.StandardFonts,rgb:PDFLib.rgb})
+   .then(function(bytes){
+      var blob=new Blob([bytes],{type:'application/pdf'});
+      var a=document.createElement('a');
+      a.href=URL.createObjectURL(blob);
+      a.download='courtpack-'+d.mode+'-precinct'+(d.precinct||'na')+'.pdf';
+      a.click();
+      $('paywall').style.display='block';
+   })
+   .catch(function(e){$('errs').textContent=String(e.message||e)});
+}
+renderMode();
+</script>
+</body>
+</html>
