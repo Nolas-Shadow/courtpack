@@ -129,13 +129,14 @@ footer a{color:#6e7681}
 <script>
 /* ------------------------------------------------------------------
  * Generator module loader.
- * letter_gen.js lives at the site root (letter_gen.js) next to generator.js;
- * the extra candidates keep the page working from a source checkout where
- * the module still sits in leadmagnet/.
+ * Canonical source: leadmagnet/letter_gen.js
+ * Deployed at:     site/leadmagnet/letter_gen.js  (preferred)
+ *                  site/letter_gen.js              (flat fallback)
+ * A source checkout (file://) resolves ../../leadmagnet/letter_gen.js.
  * ------------------------------------------------------------------ */
 var MODULE_SOURCES=(location.protocol==="file:")
-  ? ["../../leadmagnet/letter_gen.js", "../letter_gen.js", "../leadmagnet/letter_gen.js"]
-  : ["../letter_gen.js", "../leadmagnet/letter_gen.js", "../../leadmagnet/letter_gen.js"];
+  ? ["../../leadmagnet/letter_gen.js", "../leadmagnet/letter_gen.js", "../letter_gen.js"]
+  : ["../leadmagnet/letter_gen.js", "../letter_gen.js"];
 function loadScript(src){
   return new Promise(function(res,rej){
     var s=document.createElement("script");
@@ -145,37 +146,19 @@ function loadScript(src){
     document.head.appendChild(s);
   });
 }
-function probe(src){
-  /* A 404 here is a normal response - it does not log a console error. */
-  return fetch(src,{method:"GET"}).then(function(r){return r.ok;}).catch(function(){return false;});
-}
-function firstExisting(list){
+/* First candidate that resolves wins. The deployed layout (site/leadmagnet/)
+   is first, so a live page never requests a path that does not exist. */
+var LETTER_READY=(function(){
   var i=0;
   return (function next(){
-    if(i>=list.length) return Promise.resolve(null);
-    var src=list[i++];
-    return probe(src).then(function(ok){return ok?src:next();});
+    if(i>=MODULE_SOURCES.length)
+      return Promise.reject(new Error("letter generator module could not be loaded"));
+    var src=MODULE_SOURCES[i++];
+    return loadScript(src).then(function(){
+      return window.CourtPackLetter ? window.CourtPackLetter : next();
+    }).catch(next);
   })();
-}
-/* Resolve the module once, without ever logging a 404 for a missing candidate:
-   http(s) probes silently first, file:// (local checkout) falls back to loading
-   the candidates in order. */
-var LETTER_READY=(location.protocol==="file:")
-  ? (function(){
-      var i=0;
-      return (function next(){
-        if(i>=MODULE_SOURCES.length)
-          return Promise.reject(new Error("letter generator module could not be loaded"));
-        var src=MODULE_SOURCES[i++];
-        return loadScript(src).then(function(){
-          return window.CourtPackLetter ? window.CourtPackLetter : next();
-        }).catch(next);
-      })();
-    })()
-  : firstExisting(MODULE_SOURCES).then(function(src){
-      if(!src) throw new Error("letter generator module could not be loaded");
-      return loadScript(src).then(function(){return window.CourtPackLetter;});
-    });
+})();
 
 var LANG='en';
 var $=function(id){return document.getElementById(id)};
@@ -293,6 +276,15 @@ function makeLetter(){
 
 setLang('en');
 applyDefaults();
+
+/* Fail loudly and honestly at load time if the generator module is not in the
+   deploy tree. Deploy step: copy leadmagnet/letter_gen.js -> site/letter_gen.js
+   (or site/leadmagnet/letter_gen.js). */
+LETTER_READY.then(function(){
+  $('dl').removeAttribute('disabled');
+}).catch(function(e){
+  $('errs').textContent='The letter generator module could not be loaded. It must be deployed at /letter_gen.js (copy leadmagnet/letter_gen.js into the site folder).';
+});
 </script>
 </body>
 </html>
