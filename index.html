@@ -8,7 +8,16 @@
 <meta name="description" content="Answer 8 questions, download a print-ready small claims or eviction petition packet for Harris County, Texas. English & Spanish. $39 one-time.">
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <script src="./generator.js"></script>
-<script>window.PRODUCT_BUY_URL="https://buy.stripe.com/test_28a02b7YAb1CcIm6pVczS00";</script>
+<script>window.PRODUCT_BUY_URL="https://buy.stripe.com/test_28a02b7YAb1CcIm6pVczS00";
+// Zero-backend attribution: tag ?src=<channel> on inbound links; persist + report to buy-click console label.
+(function(){var m=location.search.match(/[?&]src=([\w-]+)/);if(m){try{localStorage.setItem('cpsrc',m[1])}catch(e){}}
+var src='direct';try{src=localStorage.getItem('cpsrc')||'direct'}catch(e){}
+window.cpSrc=src;
+var btn=document.querySelector('.buy, button.download');
+if(btn&&!btn.dataset.srcTagged){btn.dataset.srcTagged='1';btn.addEventListener('click',function(){console.info('[attribution]',src)});}})();
+</script>
+<!-- enable after creating free goatcounter account:
+<script data-goatcounter="https://YOURNAME.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script> -->
 <style>
 :root{--bg:#0d1117;--card:#161b22;--edge:#21262d;--acc:#2ea043;--fg:#e6edf3;--mut:#9aa4ae}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.55}
