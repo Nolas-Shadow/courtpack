@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://nolas-shadow.github.io/courtpack/sitemap.xml
